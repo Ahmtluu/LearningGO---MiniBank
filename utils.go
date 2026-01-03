@@ -1,12 +1,20 @@
 package main
 
 import (
+	"GoBank/fileops"
 	"fmt"
-	"os"
-	"strconv"
 )
 
 const FILENAME = "balance.txt"
+
+func showOptions() {
+	fmt.Println("Welcome to Go Bank")
+	fmt.Println("What do you want to do?")
+	fmt.Println("1. Check balance")
+	fmt.Println("2. Deposit money")
+	fmt.Println("3. Withdraw money")
+	fmt.Println("4. Exit")
+}
 
 func getValue(message string) float64 {
 	var money float64
@@ -17,7 +25,7 @@ func getValue(message string) float64 {
 
 func checkBalance() float64 {
 
-	balance, err := getBalanceFromFile(FILENAME)
+	balance, err := fileops.GetBalanceFromFile(FILENAME)
 
 	if err != nil {
 		fmt.Println("Error!", err)
@@ -27,15 +35,15 @@ func checkBalance() float64 {
 }
 
 func depositBalance() float64 {
-	currentBalance, _ := getBalanceFromFile(FILENAME)
+	currentBalance, _ := fileops.GetBalanceFromFile(FILENAME)
 	deposit := getValue("How much money you want to deposit: ")
 	newBalance := currentBalance + deposit
-	writeBalanceToFile(newBalance)
+	fileops.WriteBalanceToFile(newBalance, FILENAME)
 	return newBalance
 }
 
 func withdrawMoney() float64 {
-	currentBalance, _ := getBalanceFromFile(FILENAME)
+	currentBalance, _ := fileops.GetBalanceFromFile(FILENAME)
 	withDraw := getValue("How much money you want to withdraw: ")
 	newBalance := currentBalance - withDraw
 
@@ -43,26 +51,7 @@ func withdrawMoney() float64 {
 		fmt.Println("You can't withdraw more than your account balance!")
 		return currentBalance
 	} else {
-		writeBalanceToFile(newBalance)
+		fileops.WriteBalanceToFile(newBalance, FILENAME)
 		return newBalance
 	}
-}
-
-func writeBalanceToFile(balance float64) {
-	balanceText := fmt.Sprint(balance)
-	os.WriteFile(FILENAME, []byte(fmt.Sprint(balanceText)), 0644)
-}
-
-func getBalanceFromFile(fileName string) (float64, error) {
-	data, err := os.ReadFile(fileName)
-
-	if err != nil {
-		fmt.Println("Balance file not found, creating with default value....")
-		os.WriteFile(FILENAME, []byte(fmt.Sprint(0)), 0644)
-	}
-
-	balanceText := string(data)
-	balance, _ := strconv.ParseFloat(balanceText, 64)
-
-	return balance, nil
 }
